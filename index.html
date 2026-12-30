@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>三颗地球救援轨道</title>
+<meta name="description" content="可播放的三维轨道动画：三颗地球相距 25.4 万 km、36 小时后相撞。五种情形：片中、最省的救法、三炮往外推、炸后再救、推成环绕。可以播放、拖动时间、转动视角。黑色太空、真实地球贴图、发光轨迹和任务时钟，像航天直播画面。三体问题演示。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=B612:wght@400;700&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" media="print" onload="this.media='all'">
+<meta property="og:title" content="《复联 5》的三颗地球：轨道动画">
+<meta property="og:description" content="三颗地球相距 25.4 万公里，36 小时后相撞。五种情形都能播放，可以自己转着看。">
+<meta property="og:image" content="cover.jpg">
+<style>
+:root{color-scheme:dark;--ink:#f2f5f9;--dim:#a4adbb;--line:#ffffff2e;--hot:#ff8a5c;--a:#8fd0ff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#050608;color:var(--ink);font:16px/1.7 "B612","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;overflow-x:clip}
+#stage{position:relative;height:clamp(600px,96svh,980px);background:#000;overflow:hidden;user-select:none;-webkit-user-select:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y}canvas:active{cursor:grabbing}
+#labs{position:absolute;inset:0;pointer-events:none;overflow:hidden}#labs span{position:absolute;left:0;top:0;font-size:14px;line-height:1.2;font-weight:500;white-space:nowrap;text-shadow:0 0 6px #000,0 0 3px #000}
+#top{position:absolute;inset:0 0 auto;padding:18px max(2.4vw,16px) 40px;background:linear-gradient(#000c,#0000);pointer-events:none}#top>*{pointer-events:auto}
+h1{font-size:clamp(20px,2.2vw,28px);line-height:1.2;font-weight:700;margin:0 0 10px}
+#tabs{display:flex;gap:4px 22px;overflow-x:auto;scrollbar-width:none;touch-action:pan-x}
+button{font:inherit;color:inherit;background:none;border:0;min-height:44px;padding:0;cursor:pointer;flex:none}
+#tabs button{color:var(--dim);border-bottom:2px solid transparent;font-weight:500}#tabs button:hover{color:var(--ink)}#tabs button[aria-pressed=true]{color:var(--ink);border-color:var(--ink)}
+:focus-visible{outline:2px solid var(--a);outline-offset:3px}
+#hud{position:absolute;inset:auto 0 0;padding:70px max(2.4vw,16px) 14px;background:linear-gradient(#0000,#000b 34%,#000e);pointer-events:none}#hud button,#hud input,#hud select{pointer-events:auto}
+#cap{font-size:clamp(17px,1.7vw,22px);line-height:1.5;font-weight:500;max-width:36em;min-height:3em;display:flex;align-items:end;margin:0 auto 10px;text-align:center;justify-content:center;text-shadow:0 0 8px #000}
+#dash{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:0 26px;align-items:center}
+.g{width:122px;text-align:center;position:relative}.g svg{display:block;width:100%}.g circle{fill:none;stroke-width:3;stroke:#ffffff2b;stroke-linecap:butt}.g .v{stroke:var(--ink);stroke-dasharray:100 200;stroke-dashoffset:100}
+.g div{position:absolute;inset:32px 0 auto;line-height:1.1}.g b{display:block;font-size:26px;font-weight:700}.g small{font-size:13px;color:var(--dim)}.g span{display:block;font-size:13px;line-height:1.3;color:var(--dim);margin-top:2px}
+#mid{text-align:center}#clk{font-size:clamp(28px,3.4vw,44px);line-height:1;font-weight:700;margin-bottom:16px}
+#tl{position:relative;height:58px}#tl:before,#fill{content:"";position:absolute;left:0;top:10px;height:2px;width:100%;background:#ffffff40}#fill{width:0;background:var(--ink)}
+#evs{list-style:none;margin:0;padding:0}#evs li{position:absolute;top:5px;width:12px;height:12px;margin-left:-6px;border:2px solid #8b93a3;border-radius:50%;background:#000}#evs .past{background:var(--ink);border-color:var(--ink)}#evs .now{background:var(--hot);border-color:var(--hot)}
+#evs span{position:absolute;left:4px;top:15px;transform:translateX(var(--x,-50%));font-size:13px;line-height:1.3;white-space:nowrap;color:var(--dim)}#evs .now span{color:var(--ink);font-weight:700}
+#seek{position:absolute;inset:-11px 0 auto;width:100%;height:44px;margin:0;opacity:0;cursor:pointer}#seek:focus-visible~#fill{box-shadow:0 0 0 3px var(--a)}
+#out{display:grid;gap:8px;text-align:right}#out div{line-height:1.25}#out span{display:block;font-size:13px;color:var(--dim)}#out b{font-size:20px}#out small{font-size:13px;color:var(--dim)}
+#ctl{margin-top:12px;display:flex;gap:6px 20px;align-items:center;flex-wrap:wrap}#play{background:var(--ink);color:#000;font-weight:700;border-radius:4px;padding:0 22px;min-width:92px}
+#ctl button:not(#play){color:var(--dim)}#ctl button:hover:not(#play){color:var(--ink)}.z{width:44px;font-size:24px}#auto.off{visibility:hidden}#auto{text-decoration:underline;text-underline-offset:4px}
+select{flex:none;font:inherit;font-size:16px;color:inherit;background:#000;border:1px solid var(--line);border-radius:4px;height:44px;padding:0 8px}#ctl p{margin:0 0 0 auto;font-size:13px;color:var(--dim)}
+section{padding:clamp(40px,6vw,84px) max(4vw,16px)}.in{max-width:1180px;margin:auto}section+section{border-top:1px solid var(--line)}
+h2{font-size:clamp(24px,3.2vw,36px);line-height:1.25;font-weight:700;margin:0 0 14px;text-wrap:balance}p{max-width:42em;margin:0 0 14px}
+.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px 64px}.half{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.e{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;padding:12px 0;border-top:1px solid var(--line)}.e b{font-weight:700}.e strong{font-size:22px;line-height:1.2}.e small{color:var(--dim);font-size:14px;line-height:1.5}.e i{grid-column:1/-1;height:6px;background:var(--dim)}.e.ok i{background:var(--a)}
+ol{list-style:none;margin:20px 0 0;padding:0}ol.st li{display:grid;grid-template-columns:8em minmax(0,1fr) 8.5em;gap:4px 24px;padding:14px 0;border-top:1px solid var(--line)}ol.st p{margin:0}ol.st time{color:var(--a)}ol.st em{font-style:normal;text-align:right;font-weight:700}
+ul{margin:0;padding-left:1.2em}ul li{margin-bottom:8px}.src{font-size:14px;color:var(--dim)}a{color:var(--a)}
+@media(max-width:560px){#tabs{gap:4px 16px}#tabs button{font-size:15px}#ctl{flex-wrap:nowrap;gap:6px 10px}#auto{font-size:14px;margin-left:auto}#play{min-width:76px;padding:0 16px}}
+@media(max-height:500px){#stage{height:100svh}#top{display:flex;gap:28px;align-items:center;padding-block:4px 10px}h1{font-size:17px;margin:0}#hud{padding:16px 16px 4px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 20px;align-items:center}#cap{grid-column:1/-1;font-size:15px;min-height:0;max-width:none;margin:0 0 4px}#ctl{margin:0;gap:6px 10px;flex-wrap:nowrap}#ctl p,.g svg,#out div+div{display:none}#dash{order:2;grid-template-columns:auto auto minmax(0,1fr) auto;gap:0 16px}#mid{order:0;grid-column:auto}.g{width:auto;text-align:left}.g div{position:static}.g b,.g small{display:inline}.g b,#out b{font-size:17px}.g span,#out span{font-size:12px}#clk{font-size:20px;margin:0 0 2px}#tl{height:36px}#evs li:not(.now) span{display:none}#auto{order:9;font-size:13px}#auto.off{display:none}}
+html.embed section{display:none}.embed #stage{height:100vh}.embed h1{display:none}
+@media(max-width:820px){.two,.half{grid-template-columns:minmax(0,1fr)}#dash{grid-template-columns:1fr 1fr 1fr;gap:10px 12px}#mid{grid-column:1/-1;order:-1}#clk{font-size:30px;margin-bottom:10px}.g{width:auto;text-align:left}.g svg{display:none}.g div{position:static}.g b,.g small{display:inline}.g b,#out b{font-size:19px}.g span{margin:2px 0 0}#out{text-align:left}#out div+div{display:none}#ctl p{display:none}#ctl{margin-top:8px}ol.st li{grid-template-columns:1fr auto}ol.st p{grid-column:1/-1;order:3}}
+@media(max-width:560px){#evs li:not(.now) span{display:none}}
+#lang{position:absolute;right:max(2.4vw,16px);top:18px;font-size:15px;min-height:30px}</style>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script></head><body>
+<div id="stage"><canvas id="cv" role="img" aria-label="三颗地球的三维轨道动画，可拖动转动视角"></canvas><div id="labs" aria-hidden="true"></div>
+<div id="top"><h1>三颗地球救援轨道</h1><a id="lang" href="en/" lang="en">English</a><div id="tabs" role="group" aria-label="选择情形"></div></div>
+<div id="hud"><div id="cap" aria-live="off">正在载入画面和轨道数据</div>
+<div id="dash">
+<div class="g" id="g1"><svg viewBox="0 0 122 98" aria-hidden="true"><circle cx="61" cy="58" r="50" pathLength="133.4" stroke-dasharray="100 200" transform="rotate(135 61 58)"/><circle class="v" cx="61" cy="58" r="50" pathLength="133.4" transform="rotate(135 61 58)"/></svg><div><b>–</b> <small></small></div><span></span></div>
+<div class="g" id="g2"><svg viewBox="0 0 122 98" aria-hidden="true"><circle cx="61" cy="58" r="50" pathLength="133.4" stroke-dasharray="100 200" transform="rotate(135 61 58)"/><circle class="v" cx="61" cy="58" r="50" pathLength="133.4" transform="rotate(135 61 58)"/></svg><div><b>–</b> <small></small></div><span></span></div>
+<div id="mid"><div id="clk">T+ 00:00</div><div id="tl"><input type="range" id="seek" min="0" max="1000" value="0" step="1" aria-label="时间进度"><div id="fill"></div><ul id="evs"></ul></div></div>
+<div id="out"><div><span>已用能量</span><b id="re">0</b> <small>×10³¹ J</small></div><div><span>结局</span><b id="ro">–</b></div></div></div>
+<div id="ctl"><button id="play">播放</button><select id="spd" aria-label="播放速度"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select><button class="z" id="zout" aria-label="拉远">−</button><button class="z" id="zin" aria-label="拉近">+</button><button id="auto" class="off">自动运镜</button><p>拖动画面可以转动视角。距离按真实比例，远看时地球适当放大。</p></div></div></div>
+
+<section><div class="in two"><div><h2>同一个起点，不同的办法要花多少力气</h2><p>三颗地球两两相距 25.4 万 km，彼此相对静止。这个起点来自片中的“36 个小时”。</p><p class="src">单位是 10³¹ J。太阳一秒放出约 3.8×10²⁶ J，所以 1 个单位相当于太阳燃烧 7 个多小时。</p></div><div id="en"></div></div></section>
+
+<section><div class="in"><h2>最省的救法，一步步来</h2><p>总共 1.9×10³¹ J，将近一半花在第一推。这里让主宇宙和神奇四侠的地球配成一对，被甩出去的是 X 战警地球。三颗一样重，换成谁结果都相同。越早动手越省，等掉起来再救，光刹车就要很多能量。</p>
+<ol class="st">
+<li><time>第 0 小时</time><p>三颗同时推，速度约 1.00、1.06、0.98 km/s，方向各不相同，总动量为零。</p><em>0.92</em></li>
+<li><time>第 30 小时</time><p>三颗近距离交会，最近相隔 3.6 万 km。这一步不用推，引力自己把 X 战警地球甩出去。</p><em>0</em></li>
+<li><time>第 5.3 天</time><p>双星离得最近时推一下，抬高或压低轨道的另一头。</p><em>0.04</em></li>
+<li><time>第 5.7 天</time><p>到了另一头再推一下，轨道变圆。两颗相距 5.31 万 km，23.9 小时绕一圈。</p><em>0.24</em></li>
+<li><time>第 3 个月</time><p>X 战警地球已在 1460 万 km 外。推 0.76 km/s，让它飞向双星身后 60° 的稳定点。</p><em>0.17</em></li>
+<li><time>第 6.5 年</time><p>X 战警地球到位，再推 1.33 km/s，让它停稳。</p><em>0.53</em></li></ol>
+<p style="margin-top:20px">最后两步不能省。如果放着 X 战警地球不管，它的轨道会和双星的轨道相碰，模拟里第 18 年就会回到约 150 万 km 处，只有月球距离的 4 倍。</p></div></section>
+
+<section><div class="in"><h2>三炮往外推，一步步来</h2><p>总共 2.9×10³¹ J，比最省的救法多一半，几乎全花在第一推。换来的结果更舒服：三颗都完整，彼此离得很远，没有大潮，气候也和现在差不多。</p>
+<ol class="st">
+<li><time>第 0 小时</time><p>三颗同时笔直朝外推，每颗 1.77 km/s。这是三颗互相挣脱的最低速度，再慢就会掉回来。</p><em>2.81</em></li>
+<li><time>第 3 个月</time><p>三颗各微调 0.05 到 0.10 km/s，对准各自的停靠点。</p><em>0.005</em></li>
+<li><time>第 2.5 年</time><p>主宇宙地球推 0.07 km/s，留在原来的轨道上。</p><em>0.001</em></li>
+<li><time>第 4 年</time><p>X 战警地球漂到主宇宙地球身后 60°，推 0.36 km/s 停稳。</p><em>0.04</em></li>
+<li><time>第 4.75 年</time><p>神奇四侠地球漂到主宇宙地球前方 60°，推 0.39 km/s 停稳。</p><em>0.05</em></li></ol>
+<p style="margin-top:20px">加上金星、火星、木星和土星，继续模拟了约 93 万年：三颗从没靠近到 36° 以内，离太阳始终在 0.98 到 1.02 个日地距离之间。</p></div></section>
+
+<section><div class="in two half"><div><h2>靠不靠得住</h2><ul>
+<li>双星逐圈模拟了 100 年，间距一直在 53,118 到 53,121 km 之间，X 战警地球和它们的夹角始终是 60°。这里只算了太阳和三颗地球，没有加其他行星。</li>
+<li>第一推的误差影响不大。每档随机试 40 次，误差 1% 时全部成功甩出一颗，3% 时成功 39 次。之后的修正量会跟着变。</li>
+<li>能量有两种记法。几颗地球挨得近、互相推的时候，按动能变了多少来记；绕太阳后单独推一颗，按这一推的速度从零加起来记。如果每一推都按后一种记，最省的救法约 1.6，炸后再救约 2.8，三炮往外推不变。最省的还是它。</li>
+<li>最省的救法里，三颗最后离太阳 1.00 到 1.08 个日地距离，平均比现在稍冷。</li></ul></div>
+<div><h2>没有算进去的</h2><ul>
+<li>推力当作一瞬间、均匀地作用在整颗星球上。真从地面一个点推，地壳会先碎。</li>
+<li>双星靠得近，潮汐会把地面拉起约 10 km，海岸线要全部重画。</li>
+<li>X 战警地球在第 34.2 小时炸毁，是按前后台词推定的。炸开后假定碎片不再影响另外两颗。</li>
+<li>爆炸和撞击的火光是示意，没有做流体模拟。绕日视角里的地球放大了。</li>
+<li>片中的宇宙侵蚀不是引力现象。这里只回答“如果只有引力”会怎样。</li></ul></div></div></section>
+<section style="padding-block:28px"><div class="in"><p class="src" style="margin:0;max-width:none">轨道用 REBOUND 的 IAS15 积分器计算。地球贴图来自 <a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a>（CC BY 4.0，已缩放合并），星空来自 <a href="https://github.com/ofrohn/d3-celestial">d3-celestial</a> 星表，三维画面使用 <a href="https://threejs.org">Three.js</a>。</p></div></section>
+<script>
+{
+const L=[['最省的救法','三颗都活下来，其中一颗要另外安家',1.9,1],['三炮往外推','三颗都活下来，各自隔开 1.5 亿 km',2.9,1],['炸后再救','炸掉一颗之后，救剩下的两颗',4.15,1],['推成环绕','十几天就散，第 52 天相撞',1.4,0],['单是炸碎一颗地球','把它彻底拆散的最低能量',22.4,0]];
+document.getElementById('en').innerHTML=L.map(q=>`<div class="e ${q[3]?'ok':''}"><div><b>${q[0]}</b><br><small>${q[1]}</small></div><strong>${q[2]}</strong><i style="width:${q[2]/22.4*100}%"></i></div>`).join('');
+}
+</script><script type="module" src="app.js"></script></body></html>
